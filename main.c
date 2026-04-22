@@ -38,7 +38,34 @@ void decodificar_permisos(mode_t modo, char *str_permisos) {
     str_permisos[10] = '\0';
 }
 
-void formatear_tiempo(time_t tiempo, char *str_tiempo);
+void formatear_tiempo(time_t tiempo, char *str_tiempo) {
+
+    time_t ahora;
+    struct tm *tm_archivo;
+    double diferencia;
+
+    // Tiempo actual
+    time(&ahora);
+
+    // Diferencia en segundos
+    diferencia = difftime(ahora, tiempo);
+
+    // Convertir tiempo del archivo
+    tm_archivo = localtime(&tiempo);
+
+    /*
+      Aproximadamente seis meses:
+      60 seg * 60 min * 24 hrs * 30 dias * 6
+    */
+    if (diferencia < 15552000 && diferencia >= 0) {
+        // Ejemplo: Apr 22 15:30
+        strftime(str_tiempo,20,"%b %e %H:%M",tm_archivo);
+    }
+    else {
+        // Ejemplo: Apr 22 2024
+        strftime(str_tiempo,20,"%b %e  %Y",tm_archivo);
+    }
+}
 
 void imprimir_info_archivo(const char *directorio, const char *nombre_archivo) {
     struct stat info;
