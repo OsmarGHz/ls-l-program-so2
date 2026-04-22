@@ -8,8 +8,36 @@
 #include <time.h>
 #include <string.h>
 
-// Prototipos (implementar aparte)
-void decodificar_permisos(mode_t modo, char *str_permisos);
+void decodificar_permisos(mode_t modo, char *str_permisos) {
+    // Tipo de archivo: máscara 0170000 aísla los 4 bits superiores del tipo
+    unsigned int tipo = modo & 0170000;
+    if      (tipo == 0100000) str_permisos[0] = '-'; // archivo regular
+    else if (tipo == 0040000) str_permisos[0] = 'd'; // directorio
+    else if (tipo == 0120000) str_permisos[0] = 'l'; // enlace simbólico
+    else if (tipo == 0020000) str_permisos[0] = 'c'; // dispositivo de carácter
+    else if (tipo == 0060000) str_permisos[0] = 'b'; // dispositivo de bloque
+    else if (tipo == 0010000) str_permisos[0] = 'p'; // FIFO/pipe
+    else if (tipo == 0140000) str_permisos[0] = 's'; // socket
+    else                      str_permisos[0] = '?';
+
+    // Permisos del dueño (bits 8-6)
+    str_permisos[1] = (modo & 0400) ? 'r' : '-';
+    str_permisos[2] = (modo & 0200) ? 'w' : '-';
+    str_permisos[3] = (modo & 04000) ? 's' : (modo & 0100) ? 'x' : '-'; // setuid
+
+    // Permisos del grupo (bits 5-3)
+    str_permisos[4] = (modo & 0040) ? 'r' : '-';
+    str_permisos[5] = (modo & 0020) ? 'w' : '-';
+    str_permisos[6] = (modo & 02000) ? 's' : (modo & 0010) ? 'x' : '-'; // setgid
+
+    // Permisos de otros (bits 2-0)
+    str_permisos[7] = (modo & 0004) ? 'r' : '-';
+    str_permisos[8] = (modo & 0002) ? 'w' : '-';
+    str_permisos[9] = (modo & 01000) ? 't' : (modo & 0001) ? 'x' : '-'; // sticky
+
+    str_permisos[10] = '\0';
+}
+
 void formatear_tiempo(time_t tiempo, char *str_tiempo);
 
 void imprimir_info_archivo(const char *directorio, const char *nombre_archivo) {
